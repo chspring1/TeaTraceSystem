@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>扫码溯源核验 · 信阳毛尖区块链溯源系统</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="trace-wrap" style="max-width:960px;margin:0 auto;padding:26px 20px 50px">
+  <div class="trace-head" style="background:linear-gradient(120deg,#123f2d,#1f6b4b 60%,#3a8c66);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:18px;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div>
+        <span style="display:inline-block;padding:4px 12px;border-radius:18px;background:rgba(255,255,255,.15);font-size:11.5px;letter-spacing:1px;margin-bottom:10px">信阳毛尖 · 地理标志保护产品</span>
+        <h1 style="font-size:25px;margin-bottom:4px">扫码溯源 · 真伪核验报告</h1>
+        <p style="opacity:.85;font-size:13px">联盟链哈希存证 · 覆盖种植、加工、仓储、物流、销售全生命周期</p>
+      </div>
+      <div id="seal" style="text-align:center"></div>
+    </div>
+  </div>
+  <div id="result"><div class="card"><p class="hint">正在读取链上存证信息…</p></div></div>
+  <p class="hint" style="text-align:center;margin-top:22px">核验原理：系统重新计算数据库原始数据的 SHA-256 数字指纹，与智能合约固化在联盟链上的哈希值进行比对<br>基于区块链的信阳毛尖茶叶全生命周期溯源系统</p>
+</div>
+<script src="/static/trace.js"></script>
+</body>
+</html>

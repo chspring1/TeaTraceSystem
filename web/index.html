@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基于区块链的信阳毛尖茶叶全生命周期溯源系统</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal-mask"><div class="modal"><div class="modal-head"><h3 id="modalTitle">详情</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><div id="modalBody"></div></div></div>
+
+<!-- ============ 登录页 ============ -->
+<div id="loginView" class="login-wrap">
+  <div class="login-hero">
+    <span class="badge">信阳毛尖 · 地理标志农产品数字化溯源</span>
+    <h1>基于区块链的信阳毛尖<br>全生命周期溯源系统</h1>
+    <p class="lead">面向中小茶农与茶企的轻量化溯源方案：茶园源头准入、五环节数据上链、SHA-256 数字指纹固化、扫码一键核验真伪。</p>
+    <div class="login-features">
+      <div class="login-feature"><b>源头强管控</b><span>茶园资质审核 + 唯一地块编码终身锁定</span></div>
+      <div class="login-feature"><b>全链路可溯</b><span>种植、加工、仓储、物流、销售五环节闭环</span></div>
+      <div class="login-feature"><b>联盟链存证</b><span>4 节点共识、哈希链式区块、重复上链拦截</span></div>
+      <div class="login-feature"><b>防篡改核验</b><span>扫码重算哈希比对链上指纹，异常自动预警</span></div>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="login-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" type="button">登录系统</button>
+        <button class="auth-tab" id="tabRegister" type="button">注册新账号</button>
+      </div>
+      <p class="sub">Go + Solidity + MySQL · 联盟链溯源平台</p>
+      <div id="loginForm">
+        <div class="field"><label>账号</label><input id="loginUser" placeholder="请输入账号" value="admin"></div>
+        <div class="field"><label>密码</label><input id="loginPwd" type="password" placeholder="请输入密码" value="123456"></div>
+        <button class="btn lg" id="btnLogin" style="width:100%">登 录</button>
+        <p class="hint" style="margin-top:18px">点击账号快速填入（演示密码均为 <b>123456</b>）：</p>
+        <div class="account-chips">
+          <button class="account-chip" data-u="admin" data-r="admin">admin · 管理员（只读）</button>
+          <button class="account-chip" data-u="farmer1" data-r="farmer">farmer1 · 茶农</button>
+          <button class="account-chip" data-u="processor1" data-r="processor">processor1 · 加工商</button>
+          <button class="account-chip" data-u="logistics1" data-r="logistics">logistics1 · 物流</button>
+          <button class="account-chip" data-u="consumer1" data-r="consumer">consumer1 · 消费者</button>
+        </div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="field"><label>账号 <span class="req">*</span></label><input id="regUser" placeholder="2-32 个字符，如 xinyang_farmer"></div>
+        <div class="field"><label>密码 <span class="req">*</span></label><input id="regPwd" type="password" placeholder="不少于 6 位"></div>
+        <div class="field"><label>角色 <span class="req">*</span></label><select id="regRole">
+          <option value="farmer">茶农（提交地块、创建批次、录入种植）</option>
+          <option value="processor">加工商户（录入加工炒制）</option>
+          <option value="logistics">物流人员（录入仓储物流与销售）</option>
+          <option value="consumer">消费者（核验与审核，不可修改数据）</option>
+        </select></div>
+        <div class="grid2">
+          <div class="field"><label>所属产区</label><input id="regRegion" placeholder="如：信阳市浉河区"></div>
+          <div class="field"><label>联系方式</label><input id="regContact" placeholder="手机号（选填）"></div>
+        </div>
+        <button class="btn lg" id="btnRegister" style="width:100%">注册并自动登录</button>
+        <p class="hint" style="margin-top:14px">管理员为内置只读监督账号，不可自助注册；注册后即拥有审核权。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 主应用 ============ -->
+<div id="appView" class="app" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><span class="leaf">🍃</span><span>信阳毛尖溯源系统</span></div>
+      <small>TEA TRACE · CONSORTIUM CHAIN</small>
+    </div>
+    <div class="nav-group"><div class="gt">业务工作台</div>
+      <button class="nav-item active" data-page="overview"><span class="ni">◈</span><span class="nt">系统概览</span></button>
+      <button class="nav-item" data-page="lands"><span class="ni">▦</span><span class="nt">茶园源头管控</span></button>
+      <button class="nav-item" data-page="batches"><span class="ni">▤</span><span class="nt">批次与上链存证</span></button>
+      <button class="nav-item" data-page="entry"><span class="ni">✎</span><span class="nt">全流程数据录入</span></button>
+      <button class="nav-item" data-page="verify"><span class="ni">◎</span><span class="nt">溯源真伪核验</span></button>
+    </div>
+    <div class="nav-group"><div class="gt">区块链与监管</div>
+      <button class="nav-item" data-page="chain"><span class="ni">⛓</span><span class="nt">联盟链账本</span></button>
+      <button class="nav-item" data-page="admin"><span class="ni">⚙</span><span class="nt">公共监督与审核</span></button>
+    </div>
+    <div class="sidebar-foot">
+      <div class="u" id="footUser"></div><div class="r" id="footRole"></div>
+      <button class="btn ghost sm" id="btnLogout" style="width:100%">退出登录</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><div class="crumb">首页 / <span id="crumb">系统概览</span></div><h2 id="pageTitle">系统概览</h2></div>
+      <div class="topbar-right"><span class="status-pill"><span class="dot"></span><span id="topChainStatus">联盟链在线 · 4 节点</span></span></div>
+    </div>
+
+    <!-- 1. 系统概览 -->
+    <section class="page active" id="page-overview">
+      <div class="stat-grid" id="overviewStats"></div>
+      <div id="overviewChainBanner"></div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">⛓</span>联盟链共识节点</h3><span class="tag info">PBFT 式 3/4 多数确认</span></div>
+        <div class="node-grid" id="nodeList"></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-box"><h4>全流程数据录入完整度</h4><div id="stageChart"></div></div>
+        <div class="chart-box"><h4>批次上链存证分布</h4><div id="uploadChart"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">▣</span>系统总体架构（论文 5.1.1 四层架构）</h3></div>
+        <svg class="arch-svg" viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1f6b4b"/></marker></defs>
+          <rect x="20" y="20" width="860" height="44" rx="8" fill="#e8f3ed" stroke="#b7d9c8"/>
+          <text x="36" y="47" font-size="14" font-weight="700" fill="#123f2d">前端交互层</text>
+          <text x="160" y="47" font-size="12.5" fill="#3a4c43">茶农 / 加工商 / 物流人员 / 消费者 / 管理员工作台　·　消费者扫码溯源页　·　二维码生成</text>
+          <rect x="20" y="82" width="860" height="44" rx="8" fill="#faf4e6" stroke="#e6d5ad"/>
+          <text x="36" y="109" font-size="14" font-weight="700" fill="#8a6420">Go 后端业务层</text>
+          <text x="160" y="109" font-size="12.5" fill="#3a4c43">分级权限校验　·　源头资质审核与编码锁定　·　五环节录入　·　SHA-256 指纹　·　哈希比对核验</text>
+          <rect x="20" y="144" width="418" height="44" rx="8" fill="#eaf2fc" stroke="#c6daf4"/>
+          <text x="36" y="171" font-size="14" font-weight="700" fill="#1e4e8c">Solidity 智能合约链上层</text>
+          <text x="36" y="200" font-size="11.5" fill="#6d7d74">saveHash / getHash · 重复上链拦截 · 时间戳</text>
+          <rect x="462" y="144" width="418" height="44" rx="8" fill="#f2f8f4" stroke="#cdd9d2"/>
+          <text x="478" y="171" font-size="14" font-weight="700" fill="#123f2d">MySQL / SQLite 数据持久层</text>
+          <text x="478" y="200" font-size="11.5" fill="#6d7d74">user · tea_land · tea_batch · tea_plant · tea_process · tea_logistics · tea_chain · tea_audit</text>
+          <line x1="450" y1="64" x2="450" y2="80" stroke="#1f6b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="230" y1="126" x2="230" y2="142" stroke="#1f6b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="670" y1="126" x2="670" y2="142" stroke="#1f6b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">➤</span>快速操作指引</h3></div>
+        <div class="grid4">
+          <div><b style="color:var(--green-dark)">① 自助注册</b><p class="hint">用户自行注册茶农/加工商/物流/消费者账号；管理员为内置只读账号。</p></div>
+          <div><b style="color:var(--green-dark)">② 集体审核</b><p class="hint">所有用户与消费者均可审核茶园资质与溯源结果，通过后产地永久锁定。</p></div>
+          <div><b style="color:var(--green-dark)">③ 逐环节上链</b><p class="hint">按角色录入各环节数据，SHA-256 指纹调用合约写入联盟链。</p></div>
+          <div><b style="color:var(--green-dark)">④ 扫码核验</b><p class="hint">消费者扫码比对哈希并发表审核意见；管理员只读监督，无权修改数据。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 茶园源头管控 -->
+    <section class="page" id="page-lands">
+      <div class="card" id="landSubmitCard">
+        <div class="card-head"><h3><span class="icon">🌱</span>提交茶园地块信息</h3><span class="tag tea">审核通过后产地永久锁定</span></div>
+        <div class="grid3">
+          <div class="field"><label>产地村镇 <span class="req">*</span></label><input id="landVillage" placeholder="如：信阳市浉河区董家河镇车云山村"></div>
+          <div class="field"><label>海拔高度（米）</label><input id="landAltitude" type="number" step="0.1" value="600"></div>
+          <div class="field"><label>种植面积（亩）<span class="req">*</span></label><input id="landArea" type="number" step="0.1" value="10"></div>
+          <div class="field"><label>茶树品种</label><input id="landVariety" value="信阳群体种"></div>
+          <div class="field"><label>资质证明附件</label><input id="landCert" placeholder="茶园承包合同 / 产地证明.pdf"></div>
+        </div>
+        <button class="btn" id="btnSubmitLand">提交审核（自动生成 XY-LAND 唯一编码）</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">▦</span>茶园地块台账</h3><span class="hint" id="landCount">所有用户与消费者均可审核，通过后产地永久锁定</span></div>
+        <div id="landTable"></div>
+      </div>
+    </section>
+
+    <!-- 3. 批次与上链存证 -->
+    <section class="page" id="page-batches">
+      <div class="card" id="batchCreateCard">
+        <div class="card-head"><h3><span class="icon">＋</span>创建茶叶批次</h3><span class="hint">仅可选已审核锁定的茶园地块</span></div>
+        <div class="grid4">
+          <div class="field"><label>关联地块 <span class="req">*</span></label><select id="batchLand"></select></div>
+          <div class="field"><label>采摘时间</label><input id="batchPick" placeholder="2026-04-18 08:30"></div>
+          <div class="field"><label>茶叶品类</label><input id="batchCategory" value="明前特级信阳毛尖"></div>
+          <div class="field"><label>预估产量（kg）</label><input id="batchYield" type="number" step="0.1" value="30"></div>
+        </div>
+        <button class="btn" id="btnCreateBatch">创建批次并生成溯源二维码</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">▤</span>茶叶批次与链上存证</h3><span class="hint" id="batchCount"></span></div>
+        <div id="batchTable"></div>
+      </div>
+    </section>
+
+    <!-- 4. 全流程数据录入 -->
+    <section class="page" id="page-entry">
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">✎</span>选择目标批次</h3><span class="hint">按角色分环节填报，原始数据实时入库</span></div>
+        <div class="grid2"><div class="field"><label>茶叶批次</label><select id="entryBatch"></select></div>
+        <div class="field"><label>填报环节</label><select id="entryStage">
+          <option value="plant">① 种植农事数据</option>
+          <option value="process">② 加工炒制数据</option>
+          <option value="logistics">③ 仓储物流与销售数据</option>
+        </select></div>
+        <div class="field" style="display:flex;align-items:flex-end"><button class="btn ghost" id="btnRefreshStages">刷新录入进度</button></div></div>
+        <div class="stepper" id="stageStepper"></div>
+        <div class="progress" style="margin-bottom:4px"><i id="stageProgress" style="width:0%"></i></div>
+        <p class="hint" id="stageProgressText"></p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">📝</span><span id="entryFormTitle">环节数据</span></h3><span class="tag info" id="entryRoleTag"></span></div>
+        <div id="entryForm"></div>
+      </div>
+    </section>
+
+    <!-- 5. 真伪核验 -->
+    <section class="page" id="page-verify">
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">◎</span>溯源与真伪核验</h3><span class="hint">本地 SHA-256 重算 ↔ 链上固化哈希</span></div>
+        <div class="grid2">
+          <div class="field"><label>选择核验批次</label><select id="verifyBatch"></select></div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:8px"><button class="btn" id="btnVerify">执行链上哈希比对</button><button class="btn ghost" id="btnOpenScan">打开扫码页</button></div>
+        </div>
+        <div id="verifyResult"></div>
+      </div>
+    </section>
+
+    <!-- 6. 联盟链账本 -->
+    <section class="page" id="page-chain">
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">⛓</span>联盟链运行状态</h3><span class="hint" id="contractAddr"></span></div>
+        <div class="stat-grid" id="chainSummary"></div>
+        <div id="chainValidBanner"></div>
+        <div class="node-grid" id="chainNodes"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">▤</span>区块浏览器（点击行查看区块详情）</h3><span class="hint">每个区块包含前序哈希，形成不可篡改链式结构</span></div>
+        <div id="blockTable"></div>
+      </div>
+    </section>
+
+    <!-- 7. 公共监督与审核（只读，无数据修改权限） -->
+    <section class="page" id="page-admin">
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">⚙</span>运行统计与异常预警</h3><span class="tag info">公开只读 · 管理员无权修改数据</span><button class="btn ghost sm" id="btnRefreshAdmin">刷新</button></div>
+        <div id="adminStats"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">👥</span>系统用户与角色权限</h3><span class="hint">支持自助注册，管理员仅内置一个只读监督账号</span></div>
+        <div id="adminUsers"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><span class="icon">✓</span>用户与消费者审核记录</h3><span class="hint">审核意见不改变原始数据</span></div>
+        <div id="auditList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
