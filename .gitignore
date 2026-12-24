@@ -7,6 +7,14 @@ data/chain.json
 # Node 依赖（合约编译脚本用，可 npm install 恢复）
 scripts/node_modules/
 
+# 公众号推文、封面与配图素材（仅本地保留）
+screenshots/
+封面背景.png
+公众号封面*.png
+公众号推文*
+scripts/make_cover.py
+scripts/capture_screenshots.js
+
 # 系统与编辑器文件
 .DS_Store
 Thumbs.db
